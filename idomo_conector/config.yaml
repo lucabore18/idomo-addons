@@ -1,9 +1,9 @@
 # Ficha del add-on de Home Assistant (D31). Fuente de la ficha pública: publicar-ficha.sh la copia a
 # lucabore18/idomo-addons (D35).
 name: Idomo
-version: "0.19.0"
+version: "0.20.0"
 slug: idomo_conector
-description: Conecta la casa con Idomo. Solo ejecuta una lista cerrada de herramientas y no abre puertos.
+description: Conecta la casa con Idomo. Solo ejecuta una lista cerrada de herramientas. Si se corta internet, los teléfonos autorizados siguen manejando la casa desde su wifi.
 url: https://github.com/lucabore18/idomo-addons
 # Imagen ya compilada (D35), una por arquitectura. La publica .github/workflows/conector-imagen.yml.
 image: ghcr.io/lucabore18/idomo-conector-{arch}
@@ -15,12 +15,21 @@ startup: application
 boot: auto
 # Acceso a la API de Home Assistant con el token del Supervisor, que no sale de la casa.
 homeassistant_api: true
-# Nada más: sin API del Supervisor, sin red del host, sin acceso a archivos de la casa.
+# Nada más: sin API del Supervisor, sin red del host, sin acceso a archivos de la casa. El único puerto es el de ports, más abajo.
 hassio_api: false
 host_network: false
+# Un solo puerto, para los teléfonos en el wifi de la casa cuando no hay internet (D104). Sin una firma
+# válida de un teléfono autorizado no contesta nada, y no da acceso a Home Assistant. Se apaga con
+# acceso_local: false.
+ports:
+  8765/tcp: 8765
+ports_description:
+  8765/tcp: Teléfonos autorizados, desde la red de la casa
 options:
   gateway: ""
   casa_id: ""
+  acceso_local: true
 schema:
   gateway: match(^wss?://.+)
   casa_id: match(^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$)
+  acceso_local: bool?
